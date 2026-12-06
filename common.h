@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 /* File Names */
 #define USERS_FILE "users.txt"
@@ -38,14 +39,29 @@ typedef struct
     int employeeId;
     char date[11];
     char status[20];
+    char reason[100];
 
 } Attendance;
+
+/* Reusable Input Validation Functions */
+int getValidatedInt(const char prompt[], int min, int max);
+
+float getValidatedFloat(const char prompt[], float min, float max);
+
+void getValidatedLetters(const char prompt[], char text[], int size);
+
+void getValidatedUsername(const char prompt[], char username[], int size);
+
+void getValidatedPassword(const char prompt[], char password[], int size);
+
+void getValidatedDate(const char prompt[], char date[]);
 
 /* Authentication Functions */
 void ensureDataFiles(void);
 int signIn(User *loggedInUser);
 void employeeSignUp(void);
 void adminSignUp(void);
+int usernameExists(char username[]);
 
 /* Employee Management Functions */
 void addEmployee(void);

@@ -1,5 +1,6 @@
 
 #include "common.h"
+#include <limits.h>
 
 /* Check whether an employee ID already exists */
 int employeeIdExists(int id)
@@ -38,38 +39,26 @@ void addEmployee(void)
 
     printf("\n===== ADD EMPLOYEE =====\n");
 
-    printf("Enter Employee ID: ");
-    scanf("%d", &emp.id);
-
-    if (emp.id <= 0 || employeeIdExists(emp.id))
+    while (1)
     {
-        printf("Invalid or already existing Employee ID!\n");
-        return;
+        emp.id = getValidatedInt("Enter Employee ID: ", 1, INT_MAX);
+
+        if (!employeeIdExists(emp.id))
+            break;
+
+        printf("This Employee ID already exists! Enter another ID.\n");
     }
 
-    printf("Enter Employee Name (one word): ");
-    scanf("%49s", emp.name);
+    getValidatedLetters("Enter Employee Name (one word): ",
+                        emp.name, sizeof(emp.name));
 
-    printf("Enter Age: ");
-    scanf("%d", &emp.age);
+    emp.age = getValidatedInt("Enter Age (18-100): ", 18, 100);
 
-    if (emp.age < 18 || emp.age > 100)
-    {
-        printf("Invalid age!\n");
-        return;
-    }
+    getValidatedLetters("Enter Department (one word): ",
+                        emp.department, sizeof(emp.department));
 
-    printf("Enter Department (one word): ");
-    scanf("%29s", emp.department);
-
-    printf("Enter Salary: ");
-    scanf("%f", &emp.salary);
-
-    if (emp.salary < 0)
-    {
-        printf("Salary cannot be negative!\n");
-        return;
-    }
+    emp.salary = getValidatedFloat("Enter Salary: ",
+                                   0.0f, 1000000000.0f);
 
     fp = fopen(EMPLOYEES_FILE, "a");
 
@@ -80,11 +69,8 @@ void addEmployee(void)
     }
 
     fprintf(fp, "%d %s %d %s %.2f\n",
-            emp.id,
-            emp.name,
-            emp.age,
-            emp.department,
-            emp.salary);
+            emp.id, emp.name, emp.age,
+            emp.department, emp.salary);
 
     fclose(fp);
 
@@ -113,18 +99,12 @@ void viewEmployees(void)
     printf("--------------------------------------------------\n");
 
     while (fscanf(fp, "%d %49s %d %29s %f",
-                  &emp.id,
-                  emp.name,
-                  &emp.age,
-                  emp.department,
-                  &emp.salary) == 5)
+                  &emp.id, emp.name, &emp.age,
+                  emp.department, &emp.salary) == 5)
     {
         printf("%-8d %-20s %-8d %-18s %-12.2f\n",
-               emp.id,
-               emp.name,
-               emp.age,
-               emp.department,
-               emp.salary);
+               emp.id, emp.name, emp.age,
+               emp.department, emp.salary);
 
         count++;
     }
@@ -148,8 +128,7 @@ void searchEmployee(void)
 
     printf("\n===== SEARCH EMPLOYEE =====\n");
 
-    printf("Enter Employee ID: ");
-    scanf("%d", &searchId);
+    searchId = getValidatedInt("Enter Employee ID: ", 1, INT_MAX);
 
     fp = fopen(EMPLOYEES_FILE, "r");
 
@@ -160,11 +139,8 @@ void searchEmployee(void)
     }
 
     while (fscanf(fp, "%d %49s %d %29s %f",
-                  &emp.id,
-                  emp.name,
-                  &emp.age,
-                  emp.department,
-                  &emp.salary) == 5)
+                  &emp.id, emp.name, &emp.age,
+                  emp.department, &emp.salary) == 5)
     {
         if (emp.id == searchId)
         {
@@ -197,8 +173,8 @@ void updateEmployee(void)
 
     printf("\n===== UPDATE EMPLOYEE =====\n");
 
-    printf("Enter Employee ID to update: ");
-    scanf("%d", &searchId);
+    searchId = getValidatedInt("Enter Employee ID to update: ",
+                               1, INT_MAX);
 
     fp = fopen(EMPLOYEES_FILE, "r");
 
@@ -218,45 +194,32 @@ void updateEmployee(void)
     }
 
     while (fscanf(fp, "%d %49s %d %29s %f",
-                  &emp.id,
-                  emp.name,
-                  &emp.age,
-                  emp.department,
-                  &emp.salary) == 5)
+                  &emp.id, emp.name, &emp.age,
+                  emp.department, &emp.salary) == 5)
     {
         if (emp.id == searchId)
         {
             found = 1;
 
-            printf("Enter New Name: ");
-            scanf("%49s", emp.name);
+            printf("\nEnter New Employee Details:\n");
 
-            printf("Enter New Age: ");
-            scanf("%d", &emp.age);
+            getValidatedLetters("Enter New Name: ",
+                                emp.name, sizeof(emp.name));
 
-            printf("Enter New Department: ");
-            scanf("%29s", emp.department);
+            emp.age = getValidatedInt("Enter New Age (18-100): ",
+                                      18, 100);
 
-            printf("Enter New Salary: ");
-            scanf("%f", &emp.salary);
+            getValidatedLetters("Enter New Department: ",
+                                emp.department,
+                                sizeof(emp.department));
 
-            if (emp.age < 18 || emp.age > 100 ||
-                emp.salary < 0)
-            {
-                printf("Invalid details! Update cancelled.\n");
-                fclose(fp);
-                fclose(temp);
-                remove("temp.txt");
-                return;
-            }
+            emp.salary = getValidatedFloat("Enter New Salary: ",
+                                           0.0f, 1000000000.0f);
         }
 
         fprintf(temp, "%d %s %d %s %.2f\n",
-                emp.id,
-                emp.name,
-                emp.age,
-                emp.department,
-                emp.salary);
+                emp.id, emp.name, emp.age,
+                emp.department, emp.salary);
     }
 
     fclose(fp);
@@ -264,9 +227,20 @@ void updateEmployee(void)
 
     if (found)
     {
-        remove(EMPLOYEES_FILE);
-        rename("temp.txt", EMPLOYEES_FILE);
-        printf("Employee updated successfully!\n");
+        if (remove(EMPLOYEES_FILE) != 0)
+        {
+            printf("Unable to replace employee file!\n");
+            remove("temp.txt");
+            return;
+        }
+
+        if (rename("temp.txt", EMPLOYEES_FILE) != 0)
+        {
+            printf("Error saving updated employee record!\n");
+            return;
+        }
+
+        printf("\nEmployee updated successfully!\n");
     }
     else
     {
@@ -275,19 +249,80 @@ void updateEmployee(void)
     }
 }
 
-/* Delete employee record */
+/* Remove employee login account */
+static int deleteEmployeeAccount(int employeeId)
+{
+    FILE *fp;
+    FILE *temp;
+    User user;
+    int found = 0;
+
+    fp = fopen(USERS_FILE, "r");
+
+    if (fp == NULL)
+    {
+        printf("Unable to open users file!\n");
+        return 0;
+    }
+
+    temp = fopen("users_temp.txt", "w");
+
+    if (temp == NULL)
+    {
+        printf("Unable to create temporary users file!\n");
+        fclose(fp);
+        return 0;
+    }
+
+    while (fscanf(fp, "%29s %29s %14s %d",
+                  user.username, user.password,
+                  user.role, &user.employeeId) == 4)
+    {
+        if (user.employeeId == employeeId &&
+            strcmp(user.role, "Employee") == 0)
+        {
+            found = 1;
+            continue;
+        }
+
+        fprintf(temp, "%s %s %s %d\n",
+                user.username, user.password,
+                user.role, user.employeeId);
+    }
+
+    fclose(fp);
+    fclose(temp);
+
+    if (remove(USERS_FILE) != 0)
+    {
+        printf("Unable to replace users file!\n");
+        remove("users_temp.txt");
+        return 0;
+    }
+
+    if (rename("users_temp.txt", USERS_FILE) != 0)
+    {
+        printf("Error saving users file!\n");
+        return 0;
+    }
+
+    return found;
+}
+
+/* Delete employee record and login account */
 void deleteEmployee(void)
 {
     FILE *fp;
     FILE *temp;
     Employee emp;
+
     int deleteId;
     int found = 0;
 
     printf("\n===== DELETE EMPLOYEE =====\n");
 
-    printf("Enter Employee ID to delete: ");
-    scanf("%d", &deleteId);
+    deleteId = getValidatedInt("Enter Employee ID to delete: ",
+                               1, INT_MAX);
 
     fp = fopen(EMPLOYEES_FILE, "r");
 
@@ -307,11 +342,8 @@ void deleteEmployee(void)
     }
 
     while (fscanf(fp, "%d %49s %d %29s %f",
-                  &emp.id,
-                  emp.name,
-                  &emp.age,
-                  emp.department,
-                  &emp.salary) == 5)
+                  &emp.id, emp.name, &emp.age,
+                  emp.department, &emp.salary) == 5)
     {
         if (emp.id == deleteId)
         {
@@ -320,26 +352,42 @@ void deleteEmployee(void)
         }
 
         fprintf(temp, "%d %s %d %s %.2f\n",
-                emp.id,
-                emp.name,
-                emp.age,
-                emp.department,
-                emp.salary);
+                emp.id, emp.name, emp.age,
+                emp.department, emp.salary);
     }
 
     fclose(fp);
     fclose(temp);
 
-    if (found)
-    {
-        remove(EMPLOYEES_FILE);
-        rename("temp.txt", EMPLOYEES_FILE);
-        printf("Employee deleted successfully!\n");
-    }
-    else
+    if (!found)
     {
         remove("temp.txt");
         printf("Employee not found!\n");
+        return;
+    }
+
+    if (remove(EMPLOYEES_FILE) != 0)
+    {
+        printf("Unable to replace employee file!\n");
+        remove("temp.txt");
+        return;
+    }
+
+    if (rename("temp.txt", EMPLOYEES_FILE) != 0)
+    {
+        printf("Error saving employee records!\n");
+        return;
+    }
+
+    if (deleteEmployeeAccount(deleteId))
+    {
+        printf("\nEmployee record and login account deleted successfully!\n");
+        printf("This employee can no longer sign in.\n");
+    }
+    else
+    {
+        printf("\nEmployee record deleted successfully!\n");
+        printf("No linked employee login account was found.\n");
     }
 }
 
@@ -359,11 +407,8 @@ void viewMyProfile(int employeeId)
     }
 
     while (fscanf(fp, "%d %49s %d %29s %f",
-                  &emp.id,
-                  emp.name,
-                  &emp.age,
-                  emp.department,
-                  &emp.salary) == 5)
+                  &emp.id, emp.name, &emp.age,
+                  emp.department, &emp.salary) == 5)
     {
         if (emp.id == employeeId)
         {

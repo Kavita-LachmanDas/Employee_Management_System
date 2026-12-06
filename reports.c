@@ -75,13 +75,17 @@ void showMonthlyAttendanceSummary(void)
     int pending = 0;
     int rejected = 0;
 
+    int monthNumber;
+    int year;
     char month[8];
     char recordMonth[8];
 
     printf("\n===== MONTHLY ATTENDANCE SUMMARY =====\n");
 
-    printf("Enter Month (MM-YYYY): ");
-    scanf("%7s", month);
+    monthNumber = getValidatedInt("Enter Month (1-12): ", 1, 12);
+    year = getValidatedInt("Enter Year (1900-2100): ", 1900, 2100);
+
+    snprintf(month, sizeof(month), "%02d-%04d", monthNumber, year);
 
     fp = fopen(ATTENDANCE_FILE, "r");
 
@@ -136,6 +140,7 @@ void showMonthlyAttendanceSummary(void)
     printf("Pending Requests: %d\n", pending);
     printf("Rejected Requests: %d\n", rejected);
 }
+
 
 /* Department Summary */
 void showDepartmentSummary(void)
@@ -323,8 +328,7 @@ void showReportsMenu(void)
         printf("7. Dynamic Memory and Ragged Array Demo\n");
         printf("0. Back to Main Menu\n");
 
-        printf("Enter your choice: ");
-        scanf("%d", &choice);
+        choice = getValidatedInt("Enter your choice: ", 0, 7);
 
         switch (choice)
         {
@@ -347,16 +351,18 @@ void showReportsMenu(void)
             case 5:
                 count = loadEmployees(employees);
 
-                printf("Enter Employee ID: ");
-                scanf("%d", &id);
+                if (count == 0)
+                {
+                    printf("No employee records available to search!\n");
+                    break;
+                }
 
-                result = linearSearchEmployee(
-                    employees, count, id
-                );
+                id = getValidatedInt("Enter Employee ID: ", 1, 2147483647);
+
+                result = linearSearchEmployee(employees, count, id);
 
                 if (result != -1)
-                    printf("Employee Found: %s\n",
-                           employees[result].name);
+                    printf("Employee Found: %s\n", employees[result].name);
                 else
                     printf("Employee not found!\n");
 
@@ -365,18 +371,20 @@ void showReportsMenu(void)
             case 6:
                 count = loadEmployees(employees);
 
+                if (count == 0)
+                {
+                    printf("No employee records available to search!\n");
+                    break;
+                }
+
                 sortEmployeesById(employees, count);
 
-                printf("Enter Employee ID: ");
-                scanf("%d", &id);
+                id = getValidatedInt("Enter Employee ID: ", 1, 2147483647);
 
-                result = binarySearchEmployee(
-                    employees, count, id
-                );
+                result = binarySearchEmployee(employees, count, id);
 
                 if (result != -1)
-                    printf("Employee Found: %s\n",
-                           employees[result].name);
+                    printf("Employee Found: %s\n", employees[result].name);
                 else
                     printf("Employee not found!\n");
 
@@ -389,13 +397,11 @@ void showReportsMenu(void)
             case 0:
                 printf("Returning to menu...\n");
                 break;
-
-            default:
-                printf("Invalid choice!\n");
         }
 
     } while (choice != 0);
 }
+
 
 /* Dynamic Memory and Ragged Array Implementation */
 void showDynamicEmployeeAnalysis(void)
