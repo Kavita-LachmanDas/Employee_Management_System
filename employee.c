@@ -49,12 +49,12 @@ void addEmployee(void)
         printf("This Employee ID already exists! Enter another ID.\n");
     }
 
-    getValidatedLetters("Enter Employee Name (one word): ",
+    getValidatedLetters("Enter Employee Name: ",
                         emp.name, sizeof(emp.name));
 
     emp.age = getValidatedInt("Enter Age (18-100): ", 18, 100);
 
-    getValidatedLetters("Enter Department (one word): ",
+    getValidatedLetters("Enter Department: ",
                         emp.department, sizeof(emp.department));
 
     emp.salary = getValidatedFloat("Enter Salary: ",
